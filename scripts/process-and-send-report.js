@@ -55,7 +55,7 @@ const report = {
   tests: individualTests,
 };
 
-console.log("Generated Report Payload:", JSON.stringify(report, null, 2));
+fs.writeFileSync("test-report.json", JSON.stringify(report, null, 2));
 
 const receiverUrl = process.env.RECEIVER_URL;
 if (receiverUrl) {
