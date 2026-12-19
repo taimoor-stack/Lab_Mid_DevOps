@@ -34,10 +34,13 @@ if (rawResults.testResults) {
 }
 
 const report = {
-  repositoryName: process.env.GITHUB_REPOSITORY || "local/repo",
-  branch: process.env.GITHUB_REF_NAME || "main",
-  commitSHA: process.env.GITHUB_SHA || "local-commit",
-  pipelineRunIdentifier: process.env.GITHUB_RUN_ID || "1",
+  repositoryName:
+    process.env.GITHUB_REPOSITORY || process.env.JOB_NAME || "local/repo",
+  branch: process.env.GITHUB_REF_NAME || process.env.GIT_BRANCH || "main",
+  commitSHA:
+    process.env.GITHUB_SHA || process.env.GIT_COMMIT || "local-commit",
+  pipelineRunIdentifier:
+    process.env.GITHUB_RUN_ID || process.env.BUILD_NUMBER || "1",
   executionTimestamp: new Date().toISOString(),
   testSummary: {
     total: rawResults.numTotalTests || individualTests.length,
@@ -48,7 +51,9 @@ const report = {
       rawResults.numFailedTests ||
       individualTests.filter((t) => t.result === "failed").length,
     overallStatus:
-      rawResults.numFailedTests === 0 && individualTests.length > 0
+      rawResults.success === true &&
+      rawResults.numFailedTests === 0 &&
+      individualTests.length > 0
         ? "PASSED"
         : "FAILED",
   },
@@ -56,12 +61,14 @@ const report = {
 };
 
 fs.writeFileSync("test-report.json", JSON.stringify(report, null, 2));
+console.log("Generated Report Payload:", JSON.stringify(report, null, 2));
 
 const receiverUrl = process.env.RECEIVER_URL;
 if (receiverUrl) {
   try {
+    const cleanUrl = receiverUrl.replace(/\/+$/, "");
     const url = new URL(
-      receiverUrl.endsWith("/report") ? receiverUrl : `${receiverUrl}/report`,
+      cleanUrl.endsWith("/report") ? cleanUrl : `${cleanUrl}/report`,
     );
     const postData = JSON.stringify(report);
     const client = url.protocol === "https:" ? https : http;

@@ -23,6 +23,6 @@ app.post("/report", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Local Report Receiver listening at http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Local Report Receiver listening at http://0.0.0.0:${PORT}`);
 });
