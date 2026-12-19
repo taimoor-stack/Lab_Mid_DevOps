@@ -2,7 +2,7 @@ const request = require("supertest");
 const app = require("../app");
 
 describe("Assignment Submission Portal API", () => {
-  // Test Case 1: Complete details and valid submission URL (MODIFIED TO FAIL)
+  // Test Case 1: Complete details and valid submission URL
   test("Complete details and a valid submission URL", async () => {
     const response = await request(app).post("/api/submissions").send({
       name: "John Doe",
@@ -11,8 +11,8 @@ describe("Assignment Submission Portal API", () => {
       url: "https://github.com/johndoe/devops-lab",
     });
 
-    // INTENTIONAL FAILURE FOR VERIFICATION: Expected 201, changed to 500
-    expect(response.statusCode).toBe(500);
+    // Verify valid submission creates record and returns 201
+    expect(response.statusCode).toBe(201);
     expect(response.body.submission).toBeDefined();
     expect(response.body.submission.regNo).toBe("SP21-BCS-001");
 
