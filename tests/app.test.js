@@ -56,3 +56,4 @@ describe("Assignment Submission Portal API", () => {
     expect(response.body.error).toBe("Invalid submission URL");
   });
 });
+test('task6 intentional failure check', () => { expect(1).toBe(2); });
