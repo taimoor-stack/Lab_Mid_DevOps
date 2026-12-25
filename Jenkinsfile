@@ -72,6 +72,30 @@ pipeline {
       }
     }
 
+    stage('Push to Docker Hub') {
+      steps {
+        withCredentials([usernamePassword(
+          credentialsId: 'dockerhub-creds',
+          usernameVariable: 'DOCKER_USER',
+          passwordVariable: 'DOCKER_PASS'
+        )]) {
+          sh '''
+            set -e
+            trap 'docker logout >/dev/null 2>&1 || true' EXIT
+            REMOTE_TAG="${DOCKER_USER}/${APP_NAME}:${BUILD_NUMBER}"
+            REMOTE_LATEST="${DOCKER_USER}/${APP_NAME}:latest"
+
+            docker tag "${IMAGE_TAG}" "${REMOTE_TAG}"
+            docker tag "${PORTAL_LATEST}" "${REMOTE_LATEST}"
+
+            printf '%s\\n' "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+            docker push "${REMOTE_TAG}"
+            docker push "${REMOTE_LATEST}"
+          '''
+        }
+      }
+    }
+
     stage('Deploy') {
       steps {
         sh '''
@@ -107,7 +131,7 @@ pipeline {
       junit allowEmptyResults: true, testResults: 'junit.xml'
     }
     success {
-      echo "Build #${env.BUILD_NUMBER} succeeded - deployed ${IMAGE_TAG} (volume fa23-bse-059-portal-data preserved)."
+      echo "Build #${env.BUILD_NUMBER} succeeded - pushed and deployed ${IMAGE_TAG} (volume fa23-bse-059-portal-data preserved)."
     }
     failure {
       echo "Build #${env.BUILD_NUMBER} failed - check Test Result or Console Output."
