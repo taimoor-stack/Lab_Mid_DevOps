@@ -1,5 +1,16 @@
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 const request = require("supertest");
+
+const tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "portal-test-"));
+process.env.DATA_DIR = tempDataDir;
+
 const app = require("../app");
+
+afterAll(() => {
+  fs.rmSync(tempDataDir, { recursive: true, force: true });
+});
 
 describe("Assignment Submission Portal API", () => {
   // Test Case 1: Complete details and valid submission URL
@@ -11,7 +22,6 @@ describe("Assignment Submission Portal API", () => {
       url: "https://github.com/johndoe/devops-lab",
     });
 
-    // Verify valid submission creates record and returns 201
     expect(response.statusCode).toBe(201);
     expect(response.body.submission).toBeDefined();
     expect(response.body.submission.regNo).toBe("SP21-BCS-001");

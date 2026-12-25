@@ -1,0 +1,35 @@
+services:
+  portal:
+    build: .
+    image: ${PORTAL_IMAGE:-fa23-bse-059-portal:latest}
+    container_name: fa23-bse-059-portal
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DATA_DIR=/data
+    volumes:
+      - portal-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  test:
+    profiles: ["test"]
+    build: .
+    image: ${PORTAL_IMAGE:-fa23-bse-059-portal:latest}
+    environment:
+      - DATA_DIR=/tmp/test-data
+    command: ["sh", "-c", "npm test; rc=$$?; node scripts/json-to-junit.js || true; exit $$rc"]
+
+volumes:
+  portal-data:
+    name: fa23-bse-059-portal-data

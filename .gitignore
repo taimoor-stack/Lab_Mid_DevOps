@@ -1,3 +1,5 @@
 node_modules/
+data/
 test-results.json
 test-report.json
+junit*.xml

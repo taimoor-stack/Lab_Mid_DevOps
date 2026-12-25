@@ -1,5 +1,11 @@
 node_modules
 .git
+.github
+data
+test-results.json
+test-report.json
+junit*.xml
+.env
 *.docx
 *.pdf
 *.png
